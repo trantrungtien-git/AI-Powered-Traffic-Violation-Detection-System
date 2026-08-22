@@ -1,6 +1,6 @@
-# 🚦 Hệ thống Phát hiện Vi phạm Giao thông
+# 🚦 AI-Powered Traffic Violation Detection System
 
-Hệ thống phát hiện và ghi nhận vi phạm giao thông tự động sử dụng YOLO, Computer Vision và AI.
+An automated traffic violation detection and recording system leveraging YOLO, Computer Vision, and Artificial Intelligence.
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-brightgreen)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.116.1-009688)
@@ -9,73 +9,73 @@ Hệ thống phát hiện và ghi nhận vi phạm giao thông tự động sử
 
 ---
 
-## 📋 Tính năng chính
+## 📋 Key Features
 
-### 🎯 Phát hiện Vi phạm
-- **Vượt đèn đỏ**: Tự động phát hiện xe vượt đèn đỏ (có lọc xe rẽ phải hợp lệ)
-- **Không đội mũ bảo hiểm**: Phát hiện xe máy không đội mũ
-- **Quá tốc độ**: Đo tốc độ và cảnh báo vi phạm
+### 🎯 Violation Detection
+- **Red Light Running**: Automatically detects vehicles running red lights (includes filtering for legal right turns).
+- **Helmetless Riding**: Identifies motorcycle riders not wearing safety helmets.
+- **Speeding Detection**: Measures vehicle speeds and triggers speeding alerts.
 
 ### 🤖 AI & Computer Vision
-- YOLO phát hiện 10 loại đối tượng (xe, mũ, đèn tín hiệu, biển số)
-- ByteTrack theo dõi phương tiện
-- YOLO OCR nhận dạng biển số xe
-- Tự động phát hiện vạch dừng
+- **YOLO Detector**: Detects 10 object classes (vehicles, helmets, traffic lights, license plates, etc.).
+- **ByteTrack**: Multi-object tracking for robust vehicle trajectory monitoring.
+- **YOLO OCR**: Optical Character Recognition for automatic license plate recognition (ALPR).
+- **Stop Line Detection**: Automatically identifies stop line coordinates.
 
-### 💻 Giao diện & Quản lý
-- Dashboard theo dõi real-time nhiều camera
-- Quản lý và xác nhận vi phạm
-- Báo cáo thống kê với biểu đồ
-- Tích hợp Discord/N8N để gửi thông báo
+### 💻 Interface & Management
+- **Live Dashboard**: Real-time multi-camera stream monitoring.
+- **Violation Management**: Review, verify, and manage recorded violations.
+- **Analytics & Reporting**: Interactive statistical reporting with visual charts.
+- **Notification Integration**: Integrated with Discord and N8N for automated alert dispatching.
 
 ---
 
-## 🚀 Cách chạy
+## 🚀 Getting Started
 
-### Yêu cầu
+### Prerequisites
 - Docker & Docker Compose
-- Python 3.10+ (nếu chạy local)
-- Node.js 18+ (nếu dev frontend)
+- Python 3.10+ (if running locally)
+- Node.js 18+ (for frontend development)
 
-### Bước 1: Chuẩn bị Model
+### Step 1: Prepare Weights / Models
 
 ```bash
-# Tạo thư mục models (nếu chưa có)
+# Create models directory if it doesn't exist
 mkdir -p backend/models
 
-# Đặt 2 file model vào thư mục:
-# - best.pt (YOLO detection)
-# - license_plate.pt (YOLO OCR biển số)
+# Place model weight files into backend/models/:
+# - best.pt (YOLO detection weights)
+# - license_plate.pt (YOLO OCR license plate weights)
 ```
 
-### Bước 2: Chạy hệ thống
+### Step 2: Run System
 
 ```bash
 # Clone repository
-git clone <repo-url>
-cd traffic-violation
+git clone https://github.com/trantrungtien-git/AI-Powered-Traffic-Violation-Detection-System.git
+cd AI-Powered-Traffic-Violation-Detection-System
 
-# Chạy tất cả services
+# Start all services via script
 bash run.sh up
 
-# Hoặc chạy từng service riêng:
+# Or start services individually using Docker Compose:
 docker compose -f docker-compose.mongo.yml up -d       # MongoDB
 docker compose -f docker-compose.backend.yml up -d     # Backend API
 docker compose -f docker-compose.frontend.yml up -d    # Frontend
 docker compose -f docker-compose.n8n.yml up -d         # N8N (optional)
 ```
 
-### Bước 3: Truy cập
+### Step 3: Access Applications
 
 ```
-Frontend:  http://localhost:3000
-Backend:   http://localhost:8000
-API Docs:  http://localhost:8000/docs
-MongoDB:   http://localhost:8002
-N8N:       http://localhost:8001
+Frontend:     http://localhost:3000
+Backend API:  http://localhost:8000
+API Docs:     http://localhost:8000/docs
+MongoDB Admin:http://localhost:8002
+N8N:          http://localhost:8001
 ```
 
-### Dừng hệ thống
+### Stop System
 
 ```bash
 bash run.sh down
@@ -85,19 +85,19 @@ bash run.sh down
 
 ## 🤖 N8N Automation (Optional)
 
-N8N để tự động gửi thông báo khi có vi phạm được xác nhận.
+N8N handles automated notification dispatching whenever a violation is confirmed.
 
-### Cách setup:
+### Setup Instructions:
 
-1. **Truy cập N8N**: http://localhost:8001
-2. **Đăng ký tài khoản** (lần đầu tiên)
-3. **Import workflow**:
-   - Vào menu → Import workflow
-   - Chọn file: `n8n/workflows/chat discord.json`
-   - Save và Activate workflow
-4. **Cấu hình Discord webhook** trong workflow nếu muốn dùng
+1. **Access N8N UI**: Open `http://localhost:8001`
+2. **Account Setup**: Register an admin account (first-time initialization).
+3. **Import Workflow**:
+   - Navigate to Menu → Import workflow
+   - Select file: `n8n/workflows/chat discord.json`
+   - Save and Activate the workflow.
+4. **Discord Webhook Configuration**: Configure your Discord Webhook URL within the node settings.
 
-### Test thông báo:
+### Test Notifications:
 
 ```bash
 bash test_n8n_webhook.sh
@@ -114,80 +114,80 @@ GET /api/stream?src={rtsp_url}&fps=30&detection=true
 
 ### Cameras
 ```
-GET    /api/cameras           # Danh sách camera
-POST   /api/cameras           # Thêm camera
-DELETE /api/cameras/{id}      # Xóa camera
+GET    /api/cameras           # Get camera list
+POST   /api/cameras           # Add a new camera
+DELETE /api/cameras/{id}      # Delete a camera
 ```
 
 ### Violations
 ```
-GET /api/violations                    # Danh sách vi phạm
-PUT /api/violations/{track_id}         # Cập nhật vi phạm
+GET /api/violations                    # Get violation records
+PUT /api/violations/{track_id}         # Update violation status
 ```
 
-Xem đầy đủ: http://localhost:8000/docs
+For full API documentation, visit: `http://localhost:8000/docs`
 
 ---
 
 ## 🛠️ Tech Stack
 
-- **Backend**: FastAPI, YOLO v8, ByteTrack, OpenCV, PyTorch
+- **Backend**: FastAPI, YOLOv8, ByteTrack, OpenCV, PyTorch
 - **Frontend**: React 18, TypeScript, Ant Design, Zustand
 - **Database**: MongoDB
 - **Automation**: N8N
-- **DevOps**: Docker, Docker Compose
+- **DevOps & Infrastructure**: Docker, Docker Compose
 
 ---
 
-## 📁 Cấu trúc Project
+## 📁 Project Structure
 
 ```
 traffic-violation/
-├── backend/              # FastAPI backend
+├── backend/              # FastAPI backend service
 │   ├── api/             # REST API endpoints
-│   ├── core/            # Core logic (detection, tracking, violations)
-│   ├── config/          # Configuration
-│   └── models/          # YOLO model files
-├── frontend/            # React frontend
+│   ├── core/            # Core AI logic (detection, tracking, violations)
+│   ├── config/          # Configurations
+│   └── models/          # YOLO weight files
+├── frontend/            # React frontend application
 │   └── src/
 │       ├── pages/       # LiveMonitor, Violations, Reports, Settings
-│       └── components/  # UI components
-├── mongo-service/       # MongoDB API service
+│       └── components/  # Reusable UI components
+├── mongo-service/       # MongoDB service API
 ├── n8n/                 # N8N workflows
-│   └── workflows/       # Import file JSON vào đây
-└── docker-compose.*.yml # Docker configs
+│   └── workflows/       # JSON workflow definitions
+└── docker-compose.*.yml # Service container configs
 ```
 
 ---
 
 ## 🐛 Troubleshooting
 
-### Model không tìm thấy
+### Model Weights Not Found
 ```bash
-# Kiểm tra file tồn tại
+# Verify model weight files exist
 ls backend/models/best1.pt
 ls backend/models/license_plate.pt
 ```
 
-### MongoDB không kết nối được
+### MongoDB Connection Failed
 ```bash
-# Kiểm tra container đang chạy
+# Check running containers
 docker compose ps
 
-# Restart MongoDB
+# Restart MongoDB container
 docker compose -f docker-compose.mongo.yml restart
 ```
 
-### Xem logs
+### View Service Logs
 ```bash
-# Tất cả services
+# All running services
 docker compose logs -f
 
-# Một service cụ thể
+# Specific backend service
 docker compose logs -f backend
 ```
 
-### Rebuild từ đầu
+### Rebuild Environment
 ```bash
 docker compose down
 docker compose build --no-cache
@@ -198,6 +198,4 @@ docker compose up -d
 
 ## 📝 License
 
-
-
----
+Distributed under the MIT License. See `LICENSE` for more information.
