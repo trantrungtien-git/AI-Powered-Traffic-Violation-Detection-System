@@ -1,201 +1,181 @@
-# 🚦 AI-Powered Traffic Violation Detection System
+# 🚦 AI-Powered Traffic Violation Detection System (AITVDS)
 
-An automated traffic violation detection and recording system leveraging YOLO, Computer Vision, and Artificial Intelligence.
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.116.1-009688.svg?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-18-61DAFB.svg?style=for-the-badge&logo=react&logoColor=black)](https://reactjs.org/)
+[![YOLOv8](https://img.shields.io/badge/YOLOv8-Ultralytics-00FFFF.svg?style=for-the-badge&logo=yolo&logoColor=black)](https://docs.ultralytics.com/)
+[![Docker](https://img.shields.io/badge/Docker-Enabled-2496ED.svg?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
-![Python](https://img.shields.io/badge/python-3.10%2B-brightgreen)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.116.1-009688)
-![React](https://img.shields.io/badge/React-18-blue)
-![YOLO](https://img.shields.io/badge/YOLO-v8-yellow)
-
----
-
-## 📋 Key Features
-
-### 🎯 Violation Detection
-- **Red Light Running**: Automatically detects vehicles running red lights (includes filtering for legal right turns).
-- **Helmetless Riding**: Identifies motorcycle riders not wearing safety helmets.
-- **Speeding Detection**: Measures vehicle speeds and triggers speeding alerts.
-
-### 🤖 AI & Computer Vision
-- **YOLO Detector**: Detects 10 object classes (vehicles, helmets, traffic lights, license plates, etc.).
-- **ByteTrack**: Multi-object tracking for robust vehicle trajectory monitoring.
-- **YOLO OCR**: Optical Character Recognition for automatic license plate recognition (ALPR).
-- **Stop Line Detection**: Automatically identifies stop line coordinates.
-
-### 💻 Interface & Management
-- **Live Dashboard**: Real-time multi-camera stream monitoring.
-- **Violation Management**: Review, verify, and manage recorded violations.
-- **Analytics & Reporting**: Interactive statistical reporting with visual charts.
-- **Notification Integration**: Integrated with Discord and N8N for automated alert dispatching.
+An enterprise-grade, end-to-end automated traffic surveillance and violation enforcement system powered by State-of-the-Art Computer Vision and Deep Learning pipelines.
 
 ---
 
-## 🚀 Getting Started
+## 📌 Executive Summary
 
-### Prerequisites
-- Docker & Docker Compose
-- Python 3.10+ (if running locally)
-- Node.js 18+ (for frontend development)
+Modern urban environments demand intelligent traffic management. **AITVDS** automates multi-camera video feed processing to detect real-time traffic infractions, extract motor vehicle license plates via OCR, estimate vehicle speeds, and trigger automated alerts via cloud-native webhooks.
 
-### Step 1: Prepare Weights / Models
+### Key Highlights
+- **Multi-Class Detection**: Detects vehicles, riders, safety helmets, traffic signals, and license plates simultaneously.
+- **Robust Tracking Engine**: Leverages ByteTrack for high-accuracy multi-object trajectory association under heavy occlusion.
+- **Automatic License Plate Recognition (ALPR)**: Customized YOLO-OCR pipeline tailored for structured and unstructured license plate layouts.
+- **Event-Driven Microservices**: Containerized architecture designed with FastAPI, React, MongoDB, and N8N workflow automation.
 
-```bash
-# Create models directory if it doesn't exist
-mkdir -p backend/models
+---
 
-# Place model weight files into backend/models/:
-# - best.pt (YOLO detection weights)
-# - license_plate.pt (YOLO OCR license plate weights)
+## 📐 System Architecture
+
+```
+                                  +-----------------------+
+                                  |   RTSP Camera Stream  |
+                                  +-----------+-----------+
+                                              |
+                                              v
+                              +---------------+---------------+
+                              |    Inference Engine (YOLO)    |
+                              |  - Vehicle & Helmet Detector  |
+                              |  - Stop Line & Red-Light Logic|
+                              |  - Speed Estimator (ByteTrack)|
+                              +---------------+---------------+
+                                              |
+                                              v
+                              +---------------+---------------+
+                              |   FastAPI Orchestrator Engine |
+                              +-------+---------------+-------+
+                                      |               |
+                                      v               v
+                     +----------------+--+         +--+----------------+
+                     |  MongoDB Storage  |         |  N8N Automation   |
+                     |  & Violations DB  |         |  Discord Webhook  |
+                     +-------------------+         +-------------------+
 ```
 
-### Step 2: Run System
+---
+
+## 🌟 Core Capabilities
+
+| Capability | Technical Description |
+| :--- | :--- |
+| **🚨 Red-Light Enforcement** | Monitors designated virtual stop-lines; tracks vehicle bounding box centroids relative to traffic signal states. Includes dynamic right-turn filtering. |
+| **🪖 Safety Helmet Audit** | Classifies rider-motorcycle associations to detect non-helmet wearing occupants in real time. |
+| **⚡ Speed Estimation** | Utilizes pixel-to-meter camera calibration and optical flow trajectory tracking via ByteTrack to measure instant vehicle speed. |
+| **💳 ALPR / OCR Extraction** | Bounding box cropping and secondary inference pipeline for robust text extraction on license plates. |
+| **🖥️ Central Command Dashboard** | Interactive multi-stream live monitoring UI with automated flag review, audit logs, and analytics metrics. |
+
+---
+
+## 🛠️ Technology Stack
+
+```
+├── Computer Vision & AI : PyTorch, YOLOv8 (Ultralytics), OpenCV, ByteTrack
+├── Backend Framework    : Python 3.10+, FastAPI, Pydantic, Uvicorn
+├── Frontend Stack       : React 18, TypeScript, Ant Design, Zustand
+├── Data Storage         : MongoDB
+├── Automation & Alerts  : N8N Webhook Service, Discord API
+└── Infrastructure      : Docker, Docker Compose, Shell Scripting
+```
+
+---
+
+## ⚡ Quick Start Guide
+
+### Prerequisites
+- [Docker Engine](https://docs.docker.com/engine/install/) `v20.10+` and [Docker Compose](https://docs.docker.com/compose/install/) `v2.0+`
+- NVIDIA GPU with CUDA support *(recommended for multi-stream realtime inference)*
+
+### 1. Repository Setup & Model Weights
 
 ```bash
-# Clone repository
+# Clone the repository
 git clone https://github.com/trantrungtien-git/AI-Powered-Traffic-Violation-Detection-System.git
 cd AI-Powered-Traffic-Violation-Detection-System
 
-# Start all services via script
+# Ensure the weights directory exists
+mkdir -p backend/models
+```
+> **Note**: Place your trained weight files (`best.pt` for object detection and `license_plate.pt` for ALPR OCR) into the `backend/models/` directory before starting.
+
+### 2. Deployment via Orchestration Script
+
+```bash
+# Spin up all containerized microservices
 bash run.sh up
-
-# Or start services individually using Docker Compose:
-docker compose -f docker-compose.mongo.yml up -d       # MongoDB
-docker compose -f docker-compose.backend.yml up -d     # Backend API
-docker compose -f docker-compose.frontend.yml up -d    # Frontend
-docker compose -f docker-compose.n8n.yml up -d         # N8N (optional)
 ```
 
-### Step 3: Access Applications
-
-```
-Frontend:     http://localhost:3000
-Backend API:  http://localhost:8000
-API Docs:     http://localhost:8000/docs
-MongoDB Admin:http://localhost:8002
-N8N:          http://localhost:8001
-```
-
-### Stop System
+Alternatively, deploy individual services using Docker Compose:
 
 ```bash
-bash run.sh down
+docker compose -f docker-compose.mongo.yml up -d       # Database Layer
+docker compose -f docker-compose.backend.yml up -d     # AI Core & REST API
+docker compose -f docker-compose.frontend.yml up -d    # Control Panel UI
+docker compose -f docker-compose.n8n.yml up -d         # Alert Engine (Optional)
 ```
 
 ---
 
-## 🤖 N8N Automation (Optional)
+## 🖥️ Application Gateways
 
-N8N handles automated notification dispatching whenever a violation is confirmed.
+Once deployed, access individual services through the following local endpoints:
 
-### Setup Instructions:
-
-1. **Access N8N UI**: Open `http://localhost:8001`
-2. **Account Setup**: Register an admin account (first-time initialization).
-3. **Import Workflow**:
-   - Navigate to Menu → Import workflow
-   - Select file: `n8n/workflows/chat discord.json`
-   - Save and Activate the workflow.
-4. **Discord Webhook Configuration**: Configure your Discord Webhook URL within the node settings.
-
-### Test Notifications:
-
-```bash
-bash test_n8n_webhook.sh
-```
+| Service | Portal URL | Description |
+| :--- | :--- | :--- |
+| **Control Dashboard** | `http://localhost:3000` | Real-time surveillance & violation audit panel |
+| **REST API Server** | `http://localhost:8000` | Backend API service |
+| **Interactive API Docs**| `http://localhost:8000/docs` | OpenAPI / Swagger API reference |
+| **MongoDB Portal** | `http://localhost:8002` | Database management portal |
+| **N8N Workflow** | `http://localhost:8001` | Automated notification workflow engine |
 
 ---
 
-## 📡 API Endpoints
+## 🤖 N8N Automation Setup
 
-### Streaming
-```
+1. Launch N8N at `http://localhost:8001` and create an administrator profile.
+2. Select **Workflows -> Import from File**.
+3. Choose `n8n/workflows/chat discord.json`.
+4. Configure your target **Discord Webhook URL** within the HTTP node settings and toggle the workflow to **Active**.
+5. Test integration:
+   ```bash
+   bash test_n8n_webhook.sh
+   ```
+
+---
+
+## 🔌 Core API Specifications
+
+```http
 GET /api/stream?src={rtsp_url}&fps=30&detection=true
 ```
+> Opens an optimized RTSP video stream with active object detection overlays.
 
-### Cameras
+```http
+GET /api/violations?status=unverified&page=1
 ```
-GET    /api/cameras           # Get camera list
-POST   /api/cameras           # Add a new camera
-DELETE /api/cameras/{id}      # Delete a camera
-```
+> Retrieves paginated records of unconfirmed violation incidents for human audit.
 
-### Violations
-```
-GET /api/violations                    # Get violation records
-PUT /api/violations/{track_id}         # Update violation status
-```
-
-For full API documentation, visit: `http://localhost:8000/docs`
+For comprehensive endpoint specifications and schema definitions, visit the interactive Swagger UI at `http://localhost:8000/docs`.
 
 ---
 
-## 🛠️ Tech Stack
-
-- **Backend**: FastAPI, YOLOv8, ByteTrack, OpenCV, PyTorch
-- **Frontend**: React 18, TypeScript, Ant Design, Zustand
-- **Database**: MongoDB
-- **Automation**: N8N
-- **DevOps & Infrastructure**: Docker, Docker Compose
-
----
-
-## 📁 Project Structure
+## 📂 Project Architecture
 
 ```
-traffic-violation/
-├── backend/              # FastAPI backend service
-│   ├── api/             # REST API endpoints
-│   ├── core/            # Core AI logic (detection, tracking, violations)
-│   ├── config/          # Configurations
-│   └── models/          # YOLO weight files
-├── frontend/            # React frontend application
+AI-Powered-Traffic-Violation-Detection-System/
+├── backend/                  # FastAPI Core Application & Inference Engine
+│   ├── api/                 # REST Controller Endpoints
+│   ├── core/                # Detection, Tracking, and Analytics Modules
+│   ├── config/              # Application Configurations & Environmental Vars
+│   └── models/              # Neural Network Model Weights (.pt)
+├── frontend/                # React Dashboard UI
 │   └── src/
-│       ├── pages/       # LiveMonitor, Violations, Reports, Settings
-│       └── components/  # Reusable UI components
-├── mongo-service/       # MongoDB service API
-├── n8n/                 # N8N workflows
-│   └── workflows/       # JSON workflow definitions
-└── docker-compose.*.yml # Service container configs
-```
-
----
-
-## 🐛 Troubleshooting
-
-### Model Weights Not Found
-```bash
-# Verify model weight files exist
-ls backend/models/best1.pt
-ls backend/models/license_plate.pt
-```
-
-### MongoDB Connection Failed
-```bash
-# Check running containers
-docker compose ps
-
-# Restart MongoDB container
-docker compose -f docker-compose.mongo.yml restart
-```
-
-### View Service Logs
-```bash
-# All running services
-docker compose logs -f
-
-# Specific backend service
-docker compose logs -f backend
-```
-
-### Rebuild Environment
-```bash
-docker compose down
-docker compose build --no-cache
-docker compose up -d
+│       ├── pages/           # LiveMonitor, Violations, Reports, Settings
+│       └── components/      # Modular UI Widgets & Controls
+├── mongo-service/           # Database Access Layer
+├── n8n/                     # Webhook Automation Definitions
+└── docker-compose.*.yml     # Multi-Container Compose Manifests
 ```
 
 ---
 
 ## 📝 License
 
-Distributed under the MIT License. See `LICENSE` for more information.
+Distributed under the **MIT License**. See `LICENSE` for more information.
